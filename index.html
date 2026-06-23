@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🎯 Quizizz - Double Challenge (with Emojis)</title>
+    <style>
+        /* --- RESET & BASE --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(145deg, #0b0e1a 0%, #1a1f33 100%);
+            padding: 16px;
+            margin: 0;
+        }
+
+        .quiz-container {
+            background: #ffffff;
+            width: 100%;
+            max-width: 720px;
+            border-radius: 48px 48px 32px 32px;
+            box-shadow: 0 25px 50px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.05);
+            padding: 28px 24px 32px;
+            position: relative;
+            transition: all 0.2s;
+        }
+
+        /* --- HOME SCREEN (Topic Selector) --- */
+        #homeScreen {
+            text-align: center;
+            padding: 20px 8px 12px;
+        }
+
+        #homeScreen h1 {
+            font-size: 2.6rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #f77f00, #d62828, #6c5ce7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 4px;
+            letter-spacing: -1px;
+        }
+
+        #homeScreen .main-sub {
+            font-size: 1.1rem;
+            color: #4a4e6b;
+            font-weight: 500;
+            margin-bottom: 28px;
+        }
+
+        #homeScreen .emoji-big {
+            font-size: 4rem;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .topic-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin: 16px 0 24px;
+        }
+
+        .topic-card {
+            background: #f6f8fe;
+            border: 3px solid #e6e9f2;
+            border-radius: 28px;
+            padding: 24px 12px 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+
+        .topic-card:hover {
+            transform: translateY(-4px);
+            border-color: #6c5ce7;
+            box-shadow: 0 12px 24px -8px rgba(108, 92, 231, 0.3);
+            background: #ffffff;
+        }
+
+        .topic-card:active {
+            transform: scale(0.96);
+        }
+
+        .topic-card .topic-emoji {
+            font-size: 3.2rem;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .topic-card .topic-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1a1f33;
+        }
+
+        .topic-card .topic-desc {
+            font-size: 0.9rem;
+            color: #5a5f7a;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        .topic-card .topic-badge {
+            display: inline-block;
+            background: #d9def0;
+            color: #2d3250;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 4px 16px;
+            border-radius: 40px;
+            margin-top: 10px;
+        }
+
+        .topic-card.purple:hover { border-color: #6c5ce7; }
+        .topic-card.blue:hover { border-color: #00b4d8; }
+
+        /* --- GAME SCREEN --- */
+        #gameScreen {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .question-counter {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #3d405b;
+            background: #eef0f6;
+            padding: 6px 16px;
+            border-radius: 40px;
+        }
+
+        .score-display {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #6c5ce7;
+            background: #edeaff;
+            padding: 6px 18px;
+            border-radius: 40px;
+        }
+
+        .timer-track {
+            width: 100%;
+            height: 8px;
+            background: #e2e5ef;
+            border-radius: 10px;
+            margin: 6px 0 18px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #00b4d8, #6c5ce7);
+            border-radius: 10px;
+            transition: width 0.25s linear;
+        }
+
+        .timer-fill.warning {
+            background: linear-gradient(90deg, #f77f00, #d62828);
+        }
+
+        /* --- VISUAL EMOJI (Replaces the image) --- */
+        .question-emoji-container {
+            width: 100%;
+            margin-bottom: 16px;
+            border-radius: 24px;
+            background: linear-gradient(135deg, #f8f9fe 0%, #eef0f6 100%);
+            border: 2px dashed #d9def0;
+            padding: 16px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100px;
+            transition: all 0.3s;
+        }
+
+        .question-emoji {
+            font-size: 5.5rem;
+            line-height: 1.2;
+            text-align: center;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.05));
+        }
+
+        .question-text {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: #1a1f33;
+            line-height: 1.3;
+            margin: 14px 0 24px;
+            min-height: 4.2rem;
+            padding: 0 4px;
+        }
+
+        .answers-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin: 8px 0 12px;
+        }
+
+        .answer-btn {
+            background: #f6f8fe;
+            border: 2.5px solid #e6e9f2;
+            border-radius: 20px;
+            padding: 18px 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1a1f33;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            word-break: break-word;
+            line-height: 1.3;
+            min-height: 72px;
+        }
+
+        .answer-btn .letter {
+            display: inline-block;
+            background: #d9def0;
+            color: #2d3250;
+            font-weight: 700;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            line-height: 28px;
+            text-align: center;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        .answer-btn:hover:not(.disabled) {
+            background: #edf0fa;
+            border-color: #b7bfda;
+            transform: scale(1.01);
+        }
+        .answer-btn:active:not(.disabled) {
+            transform: scale(0.96);
+        }
+
+        .answer-btn.correct {
+            background: #b7e6c8;
+            border-color: #1e8b4c;
+            color: #0c4624;
+            pointer-events: none;
+        }
+        .answer-btn.correct .letter {
+            background: #1e8b4c;
+            color: white;
+        }
+
+        .answer-btn.wrong {
+            background: #fcd3d3;
+            border-color: #b33a3a;
+            color: #6b1e1e;
+            pointer-events: none;
+        }
+        .answer-btn.wrong .letter {
+            background: #b33a3a;
+            color: white;
+        }
+
+        .answer-btn.disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        .answer-btn.reveal-correct {
+            background: #b7e6c8;
+            border-color: #1e8b4c;
+            pointer-events: none;
+        }
+        .answer-btn.reveal-correct .letter {
+            background: #1e8b4c;
+            color: white;
+        }
+
+        /* --- END SCREEN --- */
+        #endScreen {
+            display: none;
+            text-align: center;
+            padding: 16px 6px 8px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        #endScreen .final-emoji {
+            font-size: 4.8rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        #endScreen h2 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #1a1f33;
+            margin-bottom: 4px;
+        }
+
+        #endScreen .final-sub {
+            font-size: 1rem;
+            color: #5a5f7a;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        #endScreen .final-score {
+            font-size: 3.8rem;
+            font-weight: 900;
+            color: #6c5ce7;
+            letter-spacing: -1px;
+            margin: 8px 0;
+        }
+
+        #endScreen .final-label {
+            font-size: 1rem;
+            color: #5a5f7a;
+            font-weight: 500;
+        }
+
+        .rating-box {
+            background: #f4f6fd;
+            border-radius: 40px;
+            padding: 12px 20px;
+            display: inline-block;
+            margin: 12px auto 20px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #2d3250;
+        }
+
+        .btn-home {
+            background: #1a1f33;
+            color: white;
+            border: none;
+            font-size: 1.2rem;
+            font-weight: 600;
+            padding: 16px 44px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.15s;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            margin-top: 8px;
+        }
+
+        .btn-home:hover {
+            background: #2d3250;
+            transform: scale(1.02);
+        }
+        .btn-home:active { transform: scale(0.96); }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 560px) {
+            .quiz-container {
+                padding: 20px 16px 24px;
+                border-radius: 32px;
+            }
+            .topic-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            .question-text {
+                font-size: 1.35rem;
+                min-height: 3.6rem;
+            }
+            .answers-grid {
+                gap: 10px;
+            }
+            .answer-btn {
+                font-size: 0.95rem;
+                padding: 14px 6px;
+                min-height: 62px;
+                border-radius: 16px;
+            }
+            #homeScreen h1 {
+                font-size: 2.0rem;
+            }
+            .top-bar {
+                font-size: 0.9rem;
+            }
+            #endScreen .final-score {
+                font-size: 3rem;
+            }
+            .topic-card .topic-emoji {
+                font-size: 2.6rem;
+            }
+            .question-emoji {
+                font-size: 4rem;
+            }
+            .question-emoji-container {
+                min-height: 80px;
+                padding: 12px 0;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .answers-grid {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+            .answer-btn {
+                min-height: 50px;
+                padding: 10px;
+                justify-content: flex-start;
+                padding-left: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container" id="app">
+    <!-- ========== HOME SCREEN ========== -->
+    <div id="homeScreen">
+        <span class="emoji-big">🎯</span>
+        <h1>Quizizz Challenge</h1>
+        <div class="main-sub">Choose your topic and start playing!</div>
+        
+        <div class="topic-grid">
+            <div class="topic-card purple" id="topicPopCulture">
+                <span class="topic-emoji">🎬</span>
+                <div class="topic-title">Pop Culture</div>
+                <div class="topic-desc">Vocabulary & entertainment</div>
+                <span class="topic-badge">10 questions</span>
+            </div>
+            
+            <div class="topic-card blue" id="topicGrammar">
+                <span class="topic-emoji">📅</span>
+                <div class="topic-title">Present Continuous</div>
+                <div class="topic-desc">Future plans & grammar</div>
+                <span class="topic-badge">6 questions</span>
+            </div>
+        </div>
+
+        <div style="font-size:0.9rem; color:#7a7f9a; margin-top: 8px;">
+            ⏱️ 10 sec per question · ⭐ 100 points each
+        </div>
+    </div>
+
+    <!-- ========== GAME SCREEN ========== -->
+    <div id="gameScreen">
+        <div class="top-bar">
+            <span class="question-counter" id="questionCounter">1 / 10</span>
+            <span class="score-display" id="scoreDisplay">⭐ 0</span>
+        </div>
+        <div class="timer-track">
+            <div class="timer-fill" id="timerFill"></div>
+        </div>
+        
+        <!-- IMAGE REPLACEMENT: Giant emoji related to the question -->
+        <div class="question-emoji-container" id="questionEmojiContainer">
+            <div class="question-emoji" id="questionEmoji">🎬</div>
+        </div>
+        
+        <div class="question-text" id="questionText">Loading question...</div>
+        <div class="answers-grid" id="answersGrid">
+            <!-- Buttons generated by JS -->
+        </div>
+    </div>
+
+    <!-- ========== END SCREEN ========== -->
+    <div id="endScreen">
+        <span class="final-emoji" id="finalEmoji">🏆</span>
+        <h2 id="endTitle">Well done!</h2>
+        <div class="final-sub" id="endTopicName">Topic: Pop Culture</div>
+        <div class="final-label">Total Score</div>
+        <div class="final-score" id="finalScore">0</div>
+        <div class="rating-box" id="ratingText">⭐ Legend</div>
+        <br>
+        <button class="btn-home" id="homeBtn">🏠  Back to Topics</button>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ============================================================
+        //  QUESTION BANKS (WITH CUSTOM EMOJIS FOR EACH QUESTION)
+        // ============================================================
+        const QUESTION_BANKS = {
+            popCulture: {
+                name: 'Pop Culture',
+                icon: '🎬',
+                questions: [
+                    {
+                        question: "Who acts in movies and TV shows?",
+                        options: ["Director", "Actor", "Singer", "Musician"],
+                        correct: 1,
+                        emoji: '🎭' // Theatre masks
+                    },
+                    {
+                        question: "Who is the person that controls and guides a movie or TV production?",
+                        options: ["Artist", "Singer", "Director", "Band"],
+                        correct: 2,
+                        emoji: '🎬' // Clapperboard
+                    },
+                    {
+                        question: "What do we call a program that is shown on television?",
+                        options: ["Concert", "Festival", "TV Show", "Video Game"],
+                        correct: 2,
+                        emoji: '📺' // TV
+                    },
+                    {
+                        question: "Which activity involves playing on a computer, console, or mobile device?",
+                        options: ["Festival", "Video Games", "Concert", "Band"],
+                        correct: 1,
+                        emoji: '🎮' // Video game controller
+                    },
+                    {
+                        question: "Who sings songs?",
+                        options: ["Singer", "Director", "Artist", "Actor"],
+                        correct: 0,
+                        emoji: '🎤' // Microphone
+                    },
+                    {
+                        question: "What do we call a group of musicians who play music together?",
+                        options: ["Band", "Festival", "Concert", "TV Show"],
+                        correct: 0,
+                        emoji: '🥁' // Drums
+                    },
+                    {
+                        question: "A person who plays a musical instrument is a:",
+                        options: ["Musician", "Actor", "Director", "Festival"],
+                        correct: 0,
+                        emoji: '🎵' // Musical note
+                    },
+                    {
+                        question: "What is a live music performance called?",
+                        options: ["TV Show", "Concert", "Video Game", "Artist"],
+                        correct: 1,
+                        emoji: '🎶' // Multiple notes
+                    },
+                    {
+                        question: "A person who creates art, music, paintings, or other creative works is an:",
+                        options: ["Singer", "Musician", "Artist", "Actor"],
+                        correct: 2,
+                        emoji: '🎨' // Art palette
+                    },
+                    {
+                        question: "What do we call a large event where people celebrate music, art, or culture?",
+                        options: ["Band", "Festival", "Concert", "TV Show"],
+                        correct: 1,
+                        emoji: '🎪' // Circus tent (festival vibe)
+                    }
+                ]
+            },
+            presentContinuous: {
+                name: 'Present Continuous',
+                icon: '📅',
+                questions: [
+                    {
+                        question: "My family __ to the beach this weekend.",
+                        options: ["goes", "is going", "go", "will going"],
+                        correct: 1,
+                        emoji: '🏖️' // Beach
+                    },
+                    {
+                        question: "What __ you __ tomorrow afternoon?",
+                        options: ["do / do", "are / doing", "is / doing", "will / do"],
+                        correct: 1,
+                        emoji: '📅' // Calendar
+                    },
+                    {
+                        question: "She __ her grandparents next Saturday.",
+                        options: ["visits", "is visiting", "visit", "visiting"],
+                        correct: 1,
+                        emoji: '👴👵' // Grandparents
+                    },
+                    {
+                        question: "Choose the correct question.",
+                        options: [
+                            "Are you going to Comic Con?",
+                            "Do you going to Comic Con?",
+                            "You are going to Comic Con?",
+                            "Will you going to Comic Con?"
+                        ],
+                        correct: 0,
+                        emoji: '🦸' // Superhero (Comic Con)
+                    },
+                    {
+                        question: "We __ a science project on Friday.",
+                        options: ["are presenting", "present", "presents", "will presenting"],
+                        correct: 0,
+                        emoji: '🔬' // Microscope
+                    },
+                    {
+                        question: "BONUS: 'I'm bringing my camera tomorrow.' This sentence expresses a future plan.",
+                        options: ["True", "False"],
+                        correct: 0,
+                        emoji: '📸' // Camera
+                    }
+                ]
+            }
+        };
+
+        // ============================================================
+        //  DOM ELEMENTS
+        // ============================================================
+        const homeScreen = document.getElementById('homeScreen');
+        const gameScreen = document.getElementById('gameScreen');
+        const endScreen = document.getElementById('endScreen');
+
+        const topicPop = document.getElementById('topicPopCulture');
+        const topicGram = document.getElementById('topicGrammar');
+        const homeBtn = document.getElementById('homeBtn');
+
+        const questionCounter = document.getElementById('questionCounter');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const timerFill = document.getElementById('timerFill');
+        const questionText = document.getElementById('questionText');
+        const answersGrid = document.getElementById('answersGrid');
+        const questionEmoji = document.getElementById('questionEmoji');
+
+        const finalScore = document.getElementById('finalScore');
+        const finalEmoji = document.getElementById('finalEmoji');
+        const ratingText = document.getElementById('ratingText');
+        const endTitle = document.getElementById('endTitle');
+        const endTopicName = document.getElementById('endTopicName');
+
+        // ============================================================
+        //  STATE
+        // ============================================================
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let timerInterval = null;
+        let timeLeft = 10;
+        const MAX_TIME = 10;
+        let isAnswered = false;
+        let totalQuestions = 0;
+        let currentTopicName = '';
+
+        // ============================================================
+        //  HELPERS
+        // ============================================================
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function getShuffledOptions(q) {
+            const optWithIdx = q.options.map((text, idx) => ({ text, idx }));
+            const shuffled = shuffleArray([...optWithIdx]);
+            const newOptions = shuffled.map(item => item.text);
+            const newCorrect = shuffled.findIndex(item => item.idx === q.correct);
+            return { options: newOptions, correct: newCorrect };
+        }
+
+        // ============================================================
+        //  SHOW QUESTION
+        // ============================================================
+        function showQuestion() {
+            if (currentIndex >= totalQuestions) {
+                endQuiz();
+                return;
+            }
+
+            isAnswered = false;
+            const qData = currentQuestions[currentIndex];
+            const shuffled = getShuffledOptions(qData);
+            const question = qData.question;
+            const options = shuffled.options;
+            const correctIdx = shuffled.correct;
+            const emoji = qData.emoji || '❓'; // Fallback emoji
+
+            // --- Update the EMOJI (visual) ---
+            questionEmoji.textContent = emoji;
+
+            // Update UI
+            questionCounter.textContent = `${currentIndex + 1} / ${totalQuestions}`;
+            scoreDisplay.textContent = `⭐ ${score}`;
+            questionText.textContent = question;
+
+            // Generate buttons
+            answersGrid.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+            options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.dataset.idx = idx;
+                btn.innerHTML = `<span class="letter">${letters[idx]}</span> ${opt}`;
+                btn.addEventListener('click', () => handleAnswer(idx, correctIdx, btn));
+                answersGrid.appendChild(btn);
+            });
+
+            // Start timer
+            timeLeft = MAX_TIME;
+            timerFill.style.width = '100%';
+            timerFill.classList.remove('warning');
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft -= 0.25;
+                const percent = Math.max(0, (timeLeft / MAX_TIME) * 100);
+                timerFill.style.width = percent + '%';
+                if (percent < 25) timerFill.classList.add('warning');
+                else timerFill.classList.remove('warning');
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    if (!isAnswered) {
+                        isAnswered = true;
+                        const btns = answersGrid.querySelectorAll('.answer-btn');
+                        btns.forEach((b, i) => {
+                            b.classList.add('disabled');
+                            if (i === correctIdx) {
+                                b.classList.add('reveal-correct');
+                            }
+                        });
+                        setTimeout(() => {
+                            currentIndex++;
+                            showQuestion();
+                        }, 700);
+                    }
+                }
+            }, 250);
+        }
+
+        // ============================================================
+        //  HANDLE ANSWER
+        // ============================================================
+        function handleAnswer(selectedIdx, correctIdx, clickedBtn) {
+            if (isAnswered) return;
+            isAnswered = true;
+            clearInterval(timerInterval);
+
+            const btns = answersGrid.querySelectorAll('.answer-btn');
+            btns.forEach(b => b.classList.add('disabled'));
+
+            // Highlight correct
+            btns.forEach((b, i) => {
+                if (i === correctIdx) {
+                    b.classList.add('correct');
+                }
+            });
+
+            if (selectedIdx === correctIdx) {
+                clickedBtn.classList.add('correct');
+                score += 100;
+                scoreDisplay.textContent = `⭐ ${score}`;
+            } else {
+                clickedBtn.classList.add('wrong');
+            }
+
+            setTimeout(() => {
+                currentIndex++;
+                showQuestion();
+            }, 700);
+        }
+
+        // ============================================================
+        //  END QUIZ
+        // ============================================================
+        function endQuiz() {
+            clearInterval(timerInterval);
+            gameScreen.style.display = 'none';
+            endScreen.style.display = 'block';
+
+            const maxScore = totalQuestions * 100;
+            const percent = (score / maxScore) * 100;
+
+            finalScore.textContent = score;
+            endTopicName.textContent = `${currentTopicName} • ${totalQuestions} questions`;
+
+            let emoji, rating;
+            if (percent === 100) {
+                emoji = '👑';
+                rating = 'Perfect! Absolute Legend!';
+            } else if (percent >= 80) {
+                emoji = '🌟';
+                rating = 'Excellent! Great job!';
+            } else if (percent >= 60) {
+                emoji = '👍';
+                rating = 'Good work! Keep it up!';
+            } else if (percent >= 40) {
+                emoji = '📖';
+                rating = 'Not bad! Review the material.';
+            } else {
+                emoji = '🔄';
+                rating = 'Practice makes perfect! Try again.';
+            }
+            finalEmoji.textContent = emoji;
+            ratingText.textContent = rating;
+            endTitle.textContent = 'Quiz Complete!';
+        }
+
+        // ============================================================
+        //  START QUIZ
+        // ============================================================
+        function startQuiz(topicKey) {
+            const bank = QUESTION_BANKS[topicKey];
+            if (!bank) return;
+
+            currentQuestions = bank.questions;
+            totalQuestions = currentQuestions.length;
+            currentTopicName = `${bank.icon} ${bank.name}`;
+            currentIndex = 0;
+            score = 0;
+            isAnswered = false;
+            timeLeft = MAX_TIME;
+
+            homeScreen.style.display = 'none';
+            endScreen.style.display = 'none';
+            gameScreen.style.display = 'block';
+
+            scoreDisplay.textContent = '⭐ 0';
+            timerFill.style.width = '100%';
+            timerFill.classList.remove('warning');
+
+            showQuestion();
+        }
+
+        // ============================================================
+        //  GO HOME
+        // ============================================================
+        function goHome() {
+            clearInterval(timerInterval);
+            gameScreen.style.display = 'none';
+            endScreen.style.display = 'none';
+            homeScreen.style.display = 'block';
+        }
+
+        // ============================================================
+        //  EVENT LISTENERS
+        // ============================================================
+        topicPop.addEventListener('click', () => startQuiz('popCulture'));
+        topicGram.addEventListener('click', () => startQuiz('presentContinuous'));
+        homeBtn.addEventListener('click', goHome);
+
+        // Initial state
+        homeScreen.style.display = 'block';
+        gameScreen.style.display = 'none';
+        endScreen.style.display = 'none';
+    })();
+</script>
+
+</body>
+</html>
